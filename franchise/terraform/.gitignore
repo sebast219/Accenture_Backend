@@ -1,0 +1,56 @@
+# 🎯 LECCIÓN 1: Terraform .gitignore
+# Archivos que NUNCA deben ir al repositorio
+
+# 🎯 LECCIÓN 2: State Files (CRÍTICO)
+# El .tfstate contiene información sensible y el estado actual de la infraestructura
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# 🎯 LECCIÓN 3: Variables con Secrets
+# terraform.tfvars contiene credenciales reales
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+
+# 🎯 LECCIÓN 4: Plan Files
+# Contienen detalles de la infraestructura que se va a crear
+*.tfplan
+
+# 🎯 LECCIÓN 5: Backup Files
+# Algunos herramientas crean backups del state
+*.tfstate.backup
+
+# 🎯 LECCIÓN 6: Log Files
+# Logs de ejecución de terraform
+*.log
+crash.log
+
+# 🎯 LECCIÓN 7: IDE y OS
+# Archivos temporales de editores y sistema operativo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 🎯 LECCIÓN 8: Directorios de trabajo
+# Algunas herramientas crean directorios temporales
+.terraform.tmp/
+temp/
+tmp/
+
+# 🎯 LECCIÓN 9: Archivos de configuración local
+# Configuraciones específicas del entorno local
+.terraformrc
+terraform.rc
+*.tfvars.local
+*.tfvars.override
+
+# 🎯 LECCIÓN 10: Documentación generada
+# Algunas herramientas generan documentación automáticamente
+docs/generated/
+*.md.bak
