@@ -1,0 +1,86 @@
+# ============ SERVICES ============
+services:
+  # ============ APPLICATION ============
+  franchise-api:
+    build:
+      context: .                    # 🎯 LECCIÓN 1: Contexto de build
+      dockerfile: Dockerfile         # Usa nuestro Dockerfile
+    container_name: franchise-api
+    ports:
+      - "8080:8080"               # Mapeo puerto host:container
+    
+    # 🎯 LECCIÓN 2: Variables de entorno
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - MONGODB_URI=mongodb://mongo:27017/franchisedb
+    
+    # 🎯 LECCIÓN 3: Dependencias y Health Checks
+    depends_on:
+      mongo:
+        condition: service_healthy   # Espera a que mongo esté saludable
+    
+    networks:
+      - franchise-network
+    
+    restart: unless-stopped          # Reinicia si falla
+    
+    # 🎯 LECCIÓN 4: Health Check para la app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s                # Cada 30 segundos
+      timeout: 10s                 # Máximo 10 segundos de espera
+      retries: 3                   # 3 intentos antes de marcar unhealthy
+
+  # ============ DATABASE ============
+  mongo:
+    image: mongo:7.0               # 🎯 LECCIÓN 5: Versión específica
+    container_name: franchise-mongo
+    ports:
+      - "27017:27017"             # Acceso desde host para debugging
+    
+    # 🎯 LECCIÓN 6: Configuración MongoDB
+    environment:
+      - MONGO_INITDB_DATABASE=franchisedb
+    
+    # 🎯 LECCIÓN 7: Persistencia de datos
+    volumes:
+      - mongo-data:/data/db        # Persiste datos aunque se borre container
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    
+    # 🎯 LECCIÓN 8: Health Check para MongoDB
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s                # Más frecuente para base de datos
+      timeout: 5s
+      retries: 5
+    
+    networks:
+      - franchise-network
+
+  # ============ MONGO EXPRESS (OPCIONAL) ============
+  mongo-express:
+    image: mongo-express:latest
+    container_name: franchise-mongo-ui
+    ports:
+      - "8081:8081"              # UI web para MongoDB
+    
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongo:27017/
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=admin123
+    
+    depends_on:
+      - mongo
+    
+    networks:
+      - franchise-network
+
+# ============ VOLUMES ============
+volumes:
+  mongo-data:                      # 🎯 LECCIÓN 9: Volume nombrado
+    driver: local                   # Persistencia local
+
+# ============ NETWORKS ============
+networks:
+  franchise-network:               # 🎯 LECCIÓN 10: Red aislada
+    driver: bridge                 # Comunicación entre containers
