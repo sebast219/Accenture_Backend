@@ -1,0 +1,71 @@
+# ============ SERVICES ============
+services:
+  # ============ APPLICATION ============
+  franchise-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: franchise-api
+    ports:
+      - "8080:8080"               # Mapeo puerto host:container
+    
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - MONGODB_URI=mongodb://mongo:27017/franchisedb
+    
+    depends_on:
+      mongo:
+    
+    networks:
+      - franchise-network
+    
+    restart: unless-stopped          # Reinicia si falla
+    
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+
+  # ============ DATABASE ============
+  mongo:
+    image: mongo:7.0
+    container_name: franchise-mongo
+    ports:
+      - "27017:27017"
+    
+    environment:
+      - MONGO_INITDB_DATABASE=franchisedb
+    
+    volumes:
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      timeout: 5s
+      retries: 5
+    
+    networks:
+      - franchise-network
+
+  # ============ MONGO EXPRESS (OPCIONAL) ============
+  mongo-express:
+    image: mongo-express:latest
+    container_name: franchise-mongo-ui
+    ports:
+      - "8081:8081"
+    
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongo:27017/
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=admin123
+    
+    depends_on:
+      - mongo
+    
+    networks:
+      - franchise-network
+
+# ============ VOLUMES ============
+volumes:
+  mongo-data:                    
+# ============ NETWORKS ============
+networks:
+  franchise-network:             
